@@ -34,6 +34,7 @@ li{padding-left:24px;position:relative;margin:6px 0;font-size:15px}
 .pros li::before{content:"+";position:absolute;left:4px;color:var(--good);font-weight:800}
 .cons li::before{content:"−";position:absolute;left:4px;color:var(--bad);font-weight:800}
 .label{font-size:13px;font-weight:700;margin:4px 0}
+.why p{margin:6px 0 0;color:var(--muted);font-size:15px}
 .btn{margin-top:auto;display:inline-block;text-align:center;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700;padding:12px 16px;border-radius:10px}
 .btn:hover{filter:brightness(1.08)}
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
@@ -60,7 +61,14 @@ a{color:var(--accent)}
   </div>
   <div class="warn"><strong>Requires root (Magisk).</strong> Built for the 6-button Classic only (built-in controller <code>2022:3002</code>). Both versions use the same module ID, so install only one. Use at your own risk.</div>
 
+  <h2>Why this remap</h2>
+  <div class="grid">
+    <section class="card why"><h3>C → R3 · Z → L3</h3><p>R3 and L3 pick a random game in <a href="https://es-de.org">ES-DE</a>, so the spare C and Z buttons get a real job.</p></section>
+    <section class="card why"><h3>R1 ⇄ R2 · L1 ⇄ L2</h3><p>Puts the triggers where the fast-forward and rewind hotkeys in <strong>slot.</strong> are easiest to reach.</p></section>
+  </div>
+
   <h2>Pick a version</h2>
+  <p>Most people should pick <strong>v3.1</strong>. Pick v2.1 if you'd rather avoid a background program and don't need analog L2/R2.</p>
   <div class="grid">
     <section class="card">
       <span class="tag">v2.1</span>
@@ -79,7 +87,7 @@ a{color:var(--accent)}
       <a class="btn" href="downloads/RPClassic_Remap_v2.1.zip" download>Download v2.1</a>
     </section>
     <section class="card">
-      <span class="tag">v3 · experimental</span>
+      <span class="tag">v3.1 · recommended</span>
       <h3>Remap helper</h3>
       <p class="sub">A background program creates a virtual controller with the full stock trigger behaviour.</p>
       <p class="label">Pros</p>
@@ -87,21 +95,21 @@ a{color:var(--accent)}
         <li>New L2/R2 send the button press <strong>and</strong> a full analog trigger value, like stock</li>
         <li>Pause or resume from Magisk's <strong>Action</strong> button with no reboot</li>
         <li>Fails safe: if the helper stops, the original layout comes back straight away</li>
+        <li>The original controller is hidden while it runs, so apps see only one controller and gamepad testers work</li>
       </ul>
       <p class="label">Cons</p>
       <ul class="cons">
-        <li><strong>Gamepad tester apps don't detect input.</strong> Everything else tested works</li>
-        <li>Android lists two controllers. Pick "Retroid Pocket Classic Remap" in each emulator and rebind once</li>
-        <li>Relies on a background program started at boot</li>
+        <li>Experimental: relies on a background program started at boot</li>
+        <li>Emulators may need rebinding once, because the remapped controller is a new device to them</li>
       </ul>
-      <a class="btn" href="downloads/RPClassic_Remap_v3.zip" download>Download v3</a>
+      <a class="btn" href="downloads/RPClassic_Remap_v3.1.zip" download>Download v3.1</a>
     </section>
   </div>
 
   <h2>Button mapping</h2>
   <div class="tablewrap">
     <table>
-      <thead><tr><th>Physical button</th><th>v2.1 sends</th><th>v3 sends</th></tr></thead>
+      <thead><tr><th>Physical button</th><th>v2.1 sends</th><th>v3.1 sends</th></tr></thead>
       <tbody>
         <tr><td>C</td><td>R3</td><td>R3</td></tr>
         <tr><td>Z</td><td>L3</td><td>L3</td></tr>
@@ -119,13 +127,13 @@ a{color:var(--accent)}
     <li>Open Magisk, go to <strong>Modules</strong>, tap <strong>Install from storage</strong> and pick the zip.</li>
     <li>Reboot.</li>
   </ol>
-  <p><strong>To undo:</strong> remove the module in Magisk and reboot. On v3 you can also tap <strong>Action</strong> to pause it instantly.</p>
-  <p><strong>v3 log:</strong></p>
+  <p><strong>To undo:</strong> remove the module in Magisk and reboot. On v3.1 you can also tap <strong>Action</strong> to pause it instantly.</p>
+  <p><strong>v3.1 log:</strong></p>
   <pre>adb shell su -c "cat /data/local/tmp/rpremap.log"</pre>
 
   <h2>Checksums (SHA-256)</h2>
   <pre>63366bbf154292fa9f70315f8434c1b5df4178be73a5af46f9c735f40c6909a5  RPClassic_Remap_v2.1.zip
-34471d365f2da39f131dbc1bbe9731b413c73bb1a3d37898df0cb4c14b3f9d34  RPClassic_Remap_v3.zip</pre>
+8701df4506a53219c750f9971c9ef07b9a50ae79a9d98139a09d330e7c82bb04  RPClassic_Remap_v3.1.zip</pre>
 
   <footer>
     Source code for both versions is in the <a href="https://github.com/saiyupunch/rpclassic-remap">GitHub repository</a>.

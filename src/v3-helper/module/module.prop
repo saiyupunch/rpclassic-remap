@@ -1,6 +1,6 @@
 id=rpclassic_cz_l3r3
 name=RP Classic remap helper
-version=v3.0
-versionCode=4
+version=v3.1
+versionCode=5
 author=Syafiq
-description=Virtual controller: C->R3, Z->L3, L1->L2 (digital+analog), R1->R2 (digital+analog), L2->L1, R2->R1. Tap Action to pause/resume.
+description=Virtual controller: C->R3, Z->L3, L1->L2 and R1->R2 (digital+analog), L2->L1, R2->R1. Original controller hidden while active. Tap Action to pause/resume.

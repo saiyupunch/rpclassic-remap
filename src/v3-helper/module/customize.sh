@@ -8,4 +8,4 @@ set_perm "$MODPATH/action.sh" 0 0 0755
 ui_print "- C->R3, Z->L3, L1<->L2, R1<->R2 (L2/R2 send digital + analog)"
 ui_print "- Log: /data/local/tmp/rpremap.log"
 ui_print "- Tap the module's Action button to pause/resume"
-ui_print "- Old .kl remap removed (no longer needed)"
+ui_print "- Original controller is hidden while the remap runs"

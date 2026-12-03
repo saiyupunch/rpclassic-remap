@@ -1,11 +1,11 @@
 // rpremap: grabs the Retroid Pocket Classic built-in controller and re-emits
 // remapped events through a uinput virtual gamepad.
 //
-//   C  -> R3           Z  -> L3
-//   L1 -> L2 (digital + full analog ABS_BRAKE)
-//   R1 -> R2 (digital + full analog ABS_GAS)
-//   L2 -> L1 (its analog ABS_BRAKE is dropped)
-//   R2 -> R1 (its analog ABS_GAS is dropped)
+//	C  -> R3           Z  -> L3
+//	L1 -> L2 (digital + full analog ABS_BRAKE)
+//	R1 -> R2 (digital + full analog ABS_GAS)
+//	L2 -> L1 (its analog ABS_BRAKE is dropped)
+//	R2 -> R1 (its analog ABS_GAS is dropped)
 //
 // If this program exits for any reason, the kernel releases the grab and the
 // original controller works again.
@@ -67,9 +67,9 @@ var (
 	eviocGID    = ioc(iocRead, 'E', 0x02, 8)
 )
 
-func eviocGName(n uintptr) uintptr       { return ioc(iocRead, 'E', 0x06, n) }
-func eviocGBit(ev, n uintptr) uintptr    { return ioc(iocRead, 'E', 0x20+ev, n) }
-func eviocGAbs(axis uintptr) uintptr     { return ioc(iocRead, 'E', 0x40+axis, 24) }
+func eviocGName(n uintptr) uintptr    { return ioc(iocRead, 'E', 0x06, n) }
+func eviocGBit(ev, n uintptr) uintptr { return ioc(iocRead, 'E', 0x20+ev, n) }
+func eviocGAbs(axis uintptr) uintptr  { return ioc(iocRead, 'E', 0x40+axis, 24) }
 
 func ioctl(fd, req, arg uintptr) error {
 	_, _, e := syscall.Syscall(syscall.SYS_IOCTL, fd, req, arg)
@@ -132,7 +132,7 @@ func (r *Remapper) Map(e Event) []Event {
 
 func testBit(bits []byte, n int) bool { return n/8 < len(bits) && bits[n/8]&(1<<(uint(n)%8)) != 0 }
 
-func findSource() (*os.File, string, error) {
+func findSource() (*os.File, string, string, error) {
 	paths, _ := filepath.Glob("/dev/input/event*")
 	for _, p := range paths {
 		f, err := os.OpenFile(p, os.O_RDONLY, 0)
@@ -148,19 +148,71 @@ func findSource() (*os.File, string, error) {
 		ioctl(f.Fd(), eviocGName(uintptr(len(name))), uintptr(unsafe.Pointer(&name[0])))
 		n := strings.TrimRight(string(name), "\x00")
 		if id.Vendor == srcVendor && id.Product == srcProduct && n != virtName {
-			return f, p + " (" + n + ")", nil
+			return f, p, n, nil
 		}
 		f.Close()
 	}
-	return nil, "", fmt.Errorf("controller %04x:%04x not found", srcVendor, srcProduct)
+	return nil, "", "", fmt.Errorf("controller %04x:%04x not found", srcVendor, srcProduct)
+}
+
+// stateFile records the hidden node so service.sh can restore it after a crash.
+const stateFile = "/data/local/tmp/rpremap.node"
+
+type hiddenNode struct {
+	path string
+	rdev uint64
+}
+
+var hidden *hiddenNode
+
+func hideNode(path string) error {
+	var st syscall.Stat_t
+	if err := syscall.Stat(path, &st); err != nil {
+		return err
+	}
+	if st.Mode&syscall.S_IFMT != syscall.S_IFCHR {
+		return fmt.Errorf("%s is not a char device", path)
+	}
+	maj, min := (st.Rdev>>8)&0xfff, (st.Rdev&0xff)|((st.Rdev>>12)&0xfff00)
+	if err := os.WriteFile(stateFile, []byte(fmt.Sprintf("%s %d %d\n", path, maj, min)), 0600); err != nil {
+		return fmt.Errorf("write state: %v", err)
+	}
+	if err := os.Remove(path); err != nil {
+		os.Remove(stateFile)
+		return err
+	}
+	hidden = &hiddenNode{path, uint64(st.Rdev)}
+	log.Printf("hid original controller node %s (%d:%d)", path, maj, min)
+	return nil
+}
+
+func restoreNode() {
+	if hidden == nil {
+		return
+	}
+	h := hidden
+	hidden = nil
+	if _, err := os.Stat(h.path); err == nil {
+		os.Remove(stateFile)
+		return
+	}
+	if err := syscall.Mknod(h.path, syscall.S_IFCHR|0660, int(h.rdev)); err != nil {
+		log.Printf("restore %s failed: %v (service.sh will retry)", h.path, err)
+		return
+	}
+	os.Chown(h.path, 0, 1004) // root:input
+	os.Chmod(h.path, 0660)
+	syscall.Setxattr(h.path, "security.selinux", []byte("u:object_r:input_device:s0\x00"), 0)
+	os.Remove(stateFile)
+	log.Printf("restored original controller node %s", h.path)
 }
 
 func run() error {
 	var src *os.File
-	var desc string
+	var srcPath, srcName string
 	var err error
 	for i := 0; i < 60; i++ { // wait up to ~60s for the controller at boot
-		if src, desc, err = findSource(); err == nil {
+		if src, srcPath, srcName, err = findSource(); err == nil {
 			break
 		}
 		time.Sleep(time.Second)
@@ -169,7 +221,7 @@ func run() error {
 		return err
 	}
 	defer src.Close()
-	log.Printf("source: %s", desc)
+	log.Printf("source: %s (%s)", srcPath, srcName)
 	sfd := src.Fd()
 
 	keyBits := make([]byte, keyMax/8+1)
@@ -196,6 +248,18 @@ func run() error {
 		}
 	}
 	r := &Remapper{abs[absBrake].Min, abs[absBrake].Max, abs[absGas].Min, abs[absGas].Max}
+
+	if err := ioctl(sfd, eviocGrab, 1); err != nil {
+		return fmt.Errorf("EVIOCGRAB: %v", err)
+	}
+	// Hide the original from Android before the virtual device appears, so the
+	// virtual one takes its controller slot. Restored on exit.
+	if err := hideNode(srcPath); err != nil {
+		log.Printf("warning: could not hide original controller: %v", err)
+	} else {
+		defer restoreNode()
+		time.Sleep(500 * time.Millisecond)
+	}
 
 	ui, err := os.OpenFile("/dev/uinput", os.O_WRONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
@@ -241,12 +305,7 @@ func run() error {
 		return fmt.Errorf("UI_DEV_CREATE: %v", err)
 	}
 	defer ioctl(ufd, uiDevDestr, 0)
-	time.Sleep(300 * time.Millisecond)
-
-	if err := ioctl(sfd, eviocGrab, 1); err != nil {
-		return fmt.Errorf("EVIOCGRAB: %v", err)
-	}
-	log.Printf("virtual device created and source grabbed; remapping")
+	log.Printf("virtual device created; remapping")
 
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, syscall.SIGTERM, syscall.SIGINT, syscall.SIGHUP)

@@ -7,19 +7,26 @@ Magisk modules that remap the buttons on the **Retroid Pocket Classic (6-button)
 
 Website: **https://saiyupunch.github.io/rpclassic-remap/**
 
+## Why this remap
+
+- **C → R3, Z → L3:** R3 and L3 pick a random game in [ES-DE](https://es-de.org), so the spare C and Z buttons get a real job.
+- **R1 ⇄ R2 (and L1 ⇄ L2):** puts the triggers where the fast-forward and rewind hotkeys in **slot.** are easiest to reach.
+
 > **Requires root (Magisk).** Built and tested on the 6-button Classic only (built-in controller `2022:3002`). Use at your own risk.
 
 ## Pick a version
 
+**Most people should pick v3.1.** Pick v2.1 if you'd rather avoid a background program and don't need analog L2/R2.
+
 Both versions use the same module ID, so installing one replaces the other. Install only one.
 
-| | **v2.1: Key layout** | **v3: Remap helper** |
+| | **v2.1: Key layout** | **v3.1: Remap helper** |
 |---|---|---|
 | C / Z | R3 / L3 | R3 / L3 |
 | L1 / R1 | L2 / R2 **(digital only)** | L2 / R2 **(digital + full analog)** |
 | L2 / R2 | L1 / R1 | L1 / R1 |
 | How it works | Swaps in a replacement key layout (`.kl`) file | Background program creates a virtual controller |
-| Download | [RPClassic_Remap_v2.1.zip](downloads/RPClassic_Remap_v2.1.zip) | [RPClassic_Remap_v3.zip](downloads/RPClassic_Remap_v3.zip) |
+| Download | [RPClassic_Remap_v2.1.zip](downloads/RPClassic_Remap_v2.1.zip) | [RPClassic_Remap_v3.1.zip](downloads/RPClassic_Remap_v3.1.zip) |
 
 ### v2.1: Key layout
 
@@ -31,17 +38,17 @@ Both versions use the same module ID, so installing one replaces the other. Inst
 **Cons**
 - **No analog L2/R2.** The new L2/R2 (your physical L1/R1) send only a button press. Emulators that bind triggers as analog by default (for example Dolphin and the PS2 emulators) need L2/R2 rebound as buttons.
 
-### v3: Remap helper
+### v3.1: Remap helper
 
 **Pros**
 - New L2/R2 send **both** the button press **and** a full analog trigger value, exactly like stock L2/R2
 - Can be paused or resumed from the Magisk **Action** button with no reboot
 - Fails safe: if the helper stops, the original controller and layout come back straight away
+- The original controller is hidden while the helper runs, so apps see only one controller, **"Retroid Pocket Classic Remap"**, and gamepad testers work
 
 **Cons**
-- **Gamepad tester apps don't detect input.** Everything else tested works.
-- Android lists two controllers, the original (silent) and **"Retroid Pocket Classic Remap"**. Pick the remap one in each emulator and rebind once.
 - Experimental: relies on a background program started at boot
+- Emulators may need rebinding once, because the remapped controller is a new device to them
 
 ## Install
 
@@ -49,20 +56,20 @@ Both versions use the same module ID, so installing one replaces the other. Inst
 2. Open Magisk, go to **Modules**, tap **Install from storage** and pick the zip.
 3. Reboot.
 
-**To undo:** remove the module in Magisk and reboot. On v3 you can also tap **Action** to pause it instantly.
+**To undo:** remove the module in Magisk and reboot. On v3.1 you can also tap **Action** to pause it instantly.
 
-**v3 log:** `adb shell su -c "cat /data/local/tmp/rpremap.log"`
+**v3.1 log:** `adb shell su -c "cat /data/local/tmp/rpremap.log"`
 
 ## Checksums (SHA-256)
 
 ```
 63366bbf154292fa9f70315f8434c1b5df4178be73a5af46f9c735f40c6909a5  RPClassic_Remap_v2.1.zip
-34471d365f2da39f131dbc1bbe9731b413c73bb1a3d37898df0cb4c14b3f9d34  RPClassic_Remap_v3.zip
+8701df4506a53219c750f9971c9ef07b9a50ae79a9d98139a09d330e7c82bb04  RPClassic_Remap_v3.1.zip
 ```
 
 ## Source
 
 - [`src/v2.1-keylayout`](src/v2.1-keylayout): the install script copies the device's `Generic.kl`, rewrites the button lines and saves the result as `Vendor_2022_Product_3002.kl`.
-- [`src/v3-helper`](src/v3-helper): the Go source for the helper (`main.go`) and the Magisk scripts. To build it: `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o rpremap .`
+- [`src/v3-helper`](src/v3-helper): the Go source for the helper (`main.go`) and the Magisk scripts. The helper takes exclusive control of the built-in controller, hides its `/dev/input` entry from Android, and sends the remapped buttons through a virtual controller. The entry is restored on pause, exit or crash. To build it: `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o rpremap .`
 
 Inspired by [HomePlus_Mod_Dev](https://github.com/acatone-git/HomePlus_Mod_Dev).

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RP Classic Remap</title>
+<meta name="description" content="Magisk modules to remap the Retroid Pocket Classic 6-button: C/Z to R3/L3 and L1/L2, R1/R2 swap.">
+<style>
+:root{
+  --bg:#f6f5f2;--card:#ffffff;--ink:#1c1b19;--muted:#6b6862;--line:#e3e0da;
+  --accent:#c2410c;--accent-ink:#ffffff;--good:#15803d;--bad:#b91c1c;--code:#efede8;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141413;--card:#1e1d1b;--ink:#f1efe9;--muted:#a19d95;--line:#33312d;
+  --accent:#fb923c;--accent-ink:#1c1b19;--good:#4ade80;--bad:#f87171;--code:#2a2825;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:960px;margin:0 auto;padding:48px 16px 64px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:22px;margin:48px 0 12px}
+h3{margin:0 0 4px;font-size:20px}
+p{margin:0 0 12px}
+.lead{color:var(--muted);font-size:18px;max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.warn{border-left:4px solid var(--accent);background:var(--card);padding:12px 16px;border-radius:8px;margin:20px 0;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column}
+.tag{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+ul{margin:0 0 16px;padding-left:0;list-style:none}
+li{padding-left:24px;position:relative;margin:6px 0;font-size:15px}
+.pros li::before{content:"+";position:absolute;left:4px;color:var(--good);font-weight:800}
+.cons li::before{content:"−";position:absolute;left:4px;color:var(--bad);font-weight:800}
+.label{font-size:13px;font-weight:700;margin:4px 0}
+.btn{margin-top:auto;display:inline-block;text-align:center;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700;padding:12px 16px;border-radius:10px}
+.btn:hover{filter:brightness(1.08)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--muted);font-weight:700}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+code{background:var(--code);padding:2px 6px;border-radius:5px}
+pre{background:var(--code);padding:14px;border-radius:10px;overflow-x:auto;margin:0 0 12px}
+ol{padding-left:20px}ol li{padding-left:4px}
+footer{margin-top:56px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:20px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">Magisk module · Retroid Pocket Classic 6-button</span>
+  <h1>RP Classic Remap</h1>
+  <p class="lead">Turn the C and Z buttons into R3 and L3, and swap the shoulder buttons with the triggers.</p>
+  <div class="chips">
+    <span class="chip">C → R3</span><span class="chip">Z → L3</span>
+    <span class="chip">L1 ⇄ L2</span><span class="chip">R1 ⇄ R2</span>
+  </div>
+  <div class="warn"><strong>Requires root (Magisk).</strong> Built for the 6-button Classic only (built-in controller <code>2022:3002</code>). Both versions use the same module ID, so install only one. Use at your own risk.</div>
+
+  <h2>Pick a version</h2>
+  <div class="grid">
+    <section class="card">
+      <span class="tag">v2.1</span>
+      <h3>Key layout</h3>
+      <p class="sub">Swaps in a replacement key layout file. Simple and stable.</p>
+      <p class="label">Pros</p>
+      <ul class="pros">
+        <li>No background process, nothing to crash</li>
+        <li>Only one controller shows up in Android</li>
+        <li>Works in every app, including gamepad testers</li>
+      </ul>
+      <p class="label">Cons</p>
+      <ul class="cons">
+        <li><strong>No analog L2/R2.</strong> The new L2/R2 send only a button press, so Dolphin and the PS2 emulators need L2/R2 rebound as buttons</li>
+      </ul>
+      <a class="btn" href="downloads/RPClassic_Remap_v2.1.zip" download>Download v2.1</a>
+    </section>
+    <section class="card">
+      <span class="tag">v3 · experimental</span>
+      <h3>Remap helper</h3>
+      <p class="sub">A background program creates a virtual controller with the full stock trigger behaviour.</p>
+      <p class="label">Pros</p>
+      <ul class="pros">
+        <li>New L2/R2 send the button press <strong>and</strong> a full analog trigger value, like stock</li>
+        <li>Pause or resume from Magisk's <strong>Action</strong> button with no reboot</li>
+        <li>Fails safe: if the helper stops, the original layout comes back straight away</li>
+      </ul>
+      <p class="label">Cons</p>
+      <ul class="cons">
+        <li><strong>Gamepad tester apps don't detect input.</strong> Everything else tested works</li>
+        <li>Android lists two controllers. Pick "Retroid Pocket Classic Remap" in each emulator and rebind once</li>
+        <li>Relies on a background program started at boot</li>
+      </ul>
+      <a class="btn" href="downloads/RPClassic_Remap_v3.zip" download>Download v3</a>
+    </section>
+  </div>
+
+  <h2>Button mapping</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Physical button</th><th>v2.1 sends</th><th>v3 sends</th></tr></thead>
+      <tbody>
+        <tr><td>C</td><td>R3</td><td>R3</td></tr>
+        <tr><td>Z</td><td>L3</td><td>L3</td></tr>
+        <tr><td>L1</td><td>L2 (button)</td><td>L2 (button + full analog)</td></tr>
+        <tr><td>R1</td><td>R2 (button)</td><td>R2 (button + full analog)</td></tr>
+        <tr><td>L2</td><td>L1</td><td>L1</td></tr>
+        <tr><td>R2</td><td>R1</td><td>R1</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Install</h2>
+  <ol>
+    <li>Download the zip for the version you want.</li>
+    <li>Open Magisk, go to <strong>Modules</strong>, tap <strong>Install from storage</strong> and pick the zip.</li>
+    <li>Reboot.</li>
+  </ol>
+  <p><strong>To undo:</strong> remove the module in Magisk and reboot. On v3 you can also tap <strong>Action</strong> to pause it instantly.</p>
+  <p><strong>v3 log:</strong></p>
+  <pre>adb shell su -c "cat /data/local/tmp/rpremap.log"</pre>
+
+  <h2>Checksums (SHA-256)</h2>
+  <pre>63366bbf154292fa9f70315f8434c1b5df4178be73a5af46f9c735f40c6909a5  RPClassic_Remap_v2.1.zip
+34471d365f2da39f131dbc1bbe9731b413c73bb1a3d37898df0cb4c14b3f9d34  RPClassic_Remap_v3.zip</pre>
+
+  <footer>
+    Source code for both versions is in the <a href="https://github.com/saiyupunch/rpclassic-remap">GitHub repository</a>.
+    Inspired by <a href="https://github.com/acatone-git/HomePlus_Mod_Dev">HomePlus_Mod_Dev</a>.
+  </footer>
+</main>
+</body>
+</html>

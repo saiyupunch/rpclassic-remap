@@ -1,0 +1,68 @@
+# Retroid Pocket Classic 6 Button Remap
+
+Magisk modules that remap the buttons on the **Retroid Pocket Classic (6-button)**.
+
+- **C → R3, Z → L3**
+- **L1 ⇄ L2, R1 ⇄ R2**
+
+Website: **https://saiyupunch.github.io/rpclassic-remap/**
+
+> **Requires root (Magisk).** Built and tested on the 6-button Classic only (built-in controller `2022:3002`). Use at your own risk.
+
+## Pick a version
+
+Both versions use the same module ID, so installing one replaces the other. Install only one.
+
+| | **v2.1: Key layout** | **v3: Remap helper** |
+|---|---|---|
+| C / Z | R3 / L3 | R3 / L3 |
+| L1 / R1 | L2 / R2 **(digital only)** | L2 / R2 **(digital + full analog)** |
+| L2 / R2 | L1 / R1 | L1 / R1 |
+| How it works | Swaps in a replacement key layout (`.kl`) file | Background program creates a virtual controller |
+| Download | [RPClassic_Remap_v2.1.zip](downloads/RPClassic_Remap_v2.1.zip) | [RPClassic_Remap_v3.zip](downloads/RPClassic_Remap_v3.zip) |
+
+### v2.1: Key layout
+
+**Pros**
+- Simple: no background process, nothing to crash
+- Only one controller shows up in Android
+- Works in every app, including gamepad testers
+
+**Cons**
+- **No analog L2/R2.** The new L2/R2 (your physical L1/R1) send only a button press. Emulators that bind triggers as analog by default (for example Dolphin and the PS2 emulators) need L2/R2 rebound as buttons.
+
+### v3: Remap helper
+
+**Pros**
+- New L2/R2 send **both** the button press **and** a full analog trigger value, exactly like stock L2/R2
+- Can be paused or resumed from the Magisk **Action** button with no reboot
+- Fails safe: if the helper stops, the original controller and layout come back straight away
+
+**Cons**
+- **Gamepad tester apps don't detect input.** Everything else tested works.
+- Android lists two controllers, the original (silent) and **"Retroid Pocket Classic Remap"**. Pick the remap one in each emulator and rebind once.
+- Experimental: relies on a background program started at boot
+
+## Install
+
+1. Download the zip for the version you want.
+2. Open Magisk, go to **Modules**, tap **Install from storage** and pick the zip.
+3. Reboot.
+
+**To undo:** remove the module in Magisk and reboot. On v3 you can also tap **Action** to pause it instantly.
+
+**v3 log:** `adb shell su -c "cat /data/local/tmp/rpremap.log"`
+
+## Checksums (SHA-256)
+
+```
+63366bbf154292fa9f70315f8434c1b5df4178be73a5af46f9c735f40c6909a5  RPClassic_Remap_v2.1.zip
+34471d365f2da39f131dbc1bbe9731b413c73bb1a3d37898df0cb4c14b3f9d34  RPClassic_Remap_v3.zip
+```
+
+## Source
+
+- [`src/v2.1-keylayout`](src/v2.1-keylayout): the install script copies the device's `Generic.kl`, rewrites the button lines and saves the result as `Vendor_2022_Product_3002.kl`.
+- [`src/v3-helper`](src/v3-helper): the Go source for the helper (`main.go`) and the Magisk scripts. To build it: `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o rpremap .`
+
+Inspired by [HomePlus_Mod_Dev](https://github.com/acatone-git/HomePlus_Mod_Dev).

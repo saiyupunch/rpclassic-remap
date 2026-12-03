@@ -10,7 +10,7 @@ Website: **https://saiyupunch.github.io/rpclassic-remap/**
 ## Why this remap
 
 - **C → R3, Z → L3:** R3 and L3 pick a random game in [ES-DE](https://es-de.org), so the spare C and Z buttons get a real job.
-- **R1 ⇄ R2 (and L1 ⇄ L2):** puts the triggers where the fast-forward and rewind hotkeys in **slot.** are easiest to reach.
+- **R1 ⇄ R2 (and L1 ⇄ L2):** **slot.**'s fast-forward and rewind hotkeys are fixed to R2 and L2 and can't be remapped in the app, so the swap moves them onto the R1 and L1 buttons.
 
 > **Requires root (Magisk).** Built and tested on the 6-button Classic only (built-in controller `2022:3002`). Use at your own risk.
 

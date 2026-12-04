@@ -50,6 +50,15 @@ Both versions use the same module ID, so installing one replaces the other. Inst
 - Experimental: relies on a background program started at boot
 - Emulators may need rebinding once, because the remapped controller is a new device to them
 
+## Extra: Hide navigation bar
+
+A separate module that hides the 3-button navigation bar in **every** app, not just fullscreen ones, so apps get the whole screen. The Classic has physical Home and Back buttons, so you don't need the on-screen ones. It can be installed alongside either remap version.
+
+- **Download:** [RPClassic_HideNav_v2.zip](downloads/RPClassic_HideNav_v2.zip)
+- **How it works:** a small overlay app sets the navigation bar's size to 0 (`navigation_bar_height`, `_width` and the related frame sizes).
+- **Toggle:** tap the module's **Action** button in Magisk to show or hide the bar instantly, with no reboot.
+- **Log:** `adb shell su -c "cat /data/local/tmp/hidenav.log"`
+
 ## Install
 
 1. Download the zip for the version you want.
@@ -65,11 +74,14 @@ Both versions use the same module ID, so installing one replaces the other. Inst
 ```
 63366bbf154292fa9f70315f8434c1b5df4178be73a5af46f9c735f40c6909a5  RPClassic_Remap_v2.1.zip
 8701df4506a53219c750f9971c9ef07b9a50ae79a9d98139a09d330e7c82bb04  RPClassic_Remap_v3.1.zip
+118bd4febe9d44d962d52d721d0622d0978b512f397ccba02672ea87321551a9  RPClassic_HideNav_v2.zip
 ```
 
 ## Source
 
 - [`src/v2.1-keylayout`](src/v2.1-keylayout): the install script copies the device's `Generic.kl`, rewrites the button lines and saves the result as `Vendor_2022_Product_3002.kl`.
 - [`src/v3-helper`](src/v3-helper): the Go source for the helper (`main.go`) and the Magisk scripts. The helper takes exclusive control of the built-in controller, hides its `/dev/input` entry from Android, and sends the remapped buttons through a virtual controller. The entry is restored on pause, exit or crash. To build it: `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o rpremap .`
+
+- [`src/hidenav`](src/hidenav): `mkoverlay.py` builds the overlay app with plain Python, with no Android SDK needed. Sign the output with your own key (for example with `jarsigner`). `verify.py` prints its contents.
 
 Inspired by [HomePlus_Mod_Dev](https://github.com/acatone-git/HomePlus_Mod_Dev).
